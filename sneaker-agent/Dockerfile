@@ -15,9 +15,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml ./
-RUN pip install --upgrade pip && pip install -e .
-
 COPY app ./app
+
+RUN pip install --upgrade pip && pip install .
+
 COPY data ./data
 
 ENV PORT=8000
