@@ -80,9 +80,14 @@ _local_origins = [
 _extra_origins = [
     o.strip() for o in os.environ.get("FRONTEND_ORIGIN", "").split(",") if o.strip()
 ]
+# Vercel auto-generates preview URLs with random hashes per deploy
+# (e.g. sneaker-ai-agent-i3dxshhq1-songthienlls-projects.vercel.app),
+# so allow any *.vercel.app subdomain in addition to the explicit list.
+_origin_regex = os.environ.get("FRONTEND_ORIGIN_REGEX", r"https://.*\.vercel\.app")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_local_origins + _extra_origins,
+    allow_origin_regex=_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
