@@ -1,0 +1,126 @@
+================================================================================
+SNEAKER FACTORY - SAMPLE ORDER EMAILS (DEMO)
+================================================================================
+
+Curated examples for demoing the Order Agent. Copy any block (between the
+"--- BEGIN ---" and "--- END ---" lines) and paste into POST /order/process.
+
+Full eval set with ground truth: data/order_samples/emails.jsonl (40 emails)
+
+--------------------------------------------------------------------------------
+EXAMPLE 1 — Clean English order (typical case)
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Hi team,
+
+I'd like to order 2 pairs of Nike Air Max 90 in white, size EU 42. My name
+is John Anderson and you can reach me at john.anderson@gmail.com. Please
+deliver by June 15, 2026.
+
+Thanks,
+John
+--- END ---
+
+
+--------------------------------------------------------------------------------
+EXAMPLE 2 — Clean Vietnamese order (typical case)
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Chào shop,
+
+Mình muốn đặt 2 đôi Nike Air Max 90 màu trắng, size 42 (EU). Tên mình là
+Nguyễn Văn An, email: an.nguyen@gmail.com. Hạn giao là ngày 15/06/2026 nhé.
+
+Cảm ơn shop,
+An
+--- END ---
+
+
+--------------------------------------------------------------------------------
+EXAMPLE 3 — Vietnamese with structured layout
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Đơn hàng mới:
+- Mẫu: Converse Chuck Taylor
+- Màu: đen
+- Size: 40 (EU)
+- Số lượng: 3 đôi
+- Tên: Lê Hoàng Cường
+- Email: cuong.le@congty.vn
+- Hạn giao: 01/07/2026
+
+Cảm ơn
+--- END ---
+
+
+--------------------------------------------------------------------------------
+EXAMPLE 4 — Partial info (missing fields → graceful handling)
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Hi,
+
+Looking to order Nike Air Max 90 in black. Size 42, 1 pair. Need it ASAP.
+
+Thanks
+--- END ---
+
+Expected behavior: extract what's there (model, color, size, quantity),
+populate missing_fields=["customer_name", "customer_email", "deadline"].
+
+
+--------------------------------------------------------------------------------
+EXAMPLE 5 — Size conversion (US → EU)
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Hi,
+
+I need 3 pairs of Air Force 1 in white. My size is US 9 (men). Send to
+angela.lee@mail.com. Deadline: end of June 2026.
+
+Angela
+--- END ---
+
+Expected behavior: convert "US 9 men" → EU 42, note conversion in special_notes,
+resolve "end of June 2026" → 2026-06-30.
+
+
+--------------------------------------------------------------------------------
+EXAMPLE 6 — Vietnamese partial with reorder reference (edge case)
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Đặt lại như lần trước nhưng tăng lên 5 đôi và giao thứ 6 tuần sau nhé. - Tuấn
+--- END ---
+
+Expected behavior: extract quantity=5 and customer_name="Tuấn", note that
+the model is unclear ("như lần trước" = "same as last time" — needs context).
+Set confidence < 0.6.
+
+
+--------------------------------------------------------------------------------
+EXAMPLE 7 — Non-order inquiry (edge case — should set low confidence)
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Hi shop, không biết shop có làm giày custom không? Em thấy 1 mẫu trên mạng
+đẹp lắm. Shop tư vấn giúp với!
+--- END ---
+
+Expected behavior: recognize this is NOT an order, return low confidence,
+all fields null, all in missing_fields.
+
+
+--------------------------------------------------------------------------------
+EXAMPLE 8 — Multiple orders in one email (edge case)
+--------------------------------------------------------------------------------
+--- BEGIN ---
+Hi,
+
+Following our call, please proceed with both orders:
+1) 2x Air Max 90 white EU 42 for John (john@a.com)
+2) 1x Stan Smith green EU 41 for Emily (emily@b.com)
+Both by June 15.
+
+Thanks
+--- END ---
+
+Expected behavior: extract first order, note in special_notes that there's
+a second order. (Future enhancement: split into 2 OrderInfo objects.)

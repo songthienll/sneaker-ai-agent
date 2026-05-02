@@ -1,0 +1,29 @@
+{
+  "_comment": "Example annotations file for QC eval. Place at: data/qc_samples/annotations/annotations.jsonl",
+  "_format": "JSON Lines — one annotation per line. Each line is a JSON object.",
+  "_schema": {
+    "image_path": "Relative path to image file (under data/qc_samples/)",
+    "is_defective": "true | false — ground truth label",
+    "expected_recommendation": "pass | rework | reject",
+    "expected_severity": "null (if not defective) | low | medium | high | critical",
+    "expected_defect_types": "List of defect_type strings — empty if not defective",
+    "notes": "Optional human notes (not used in scoring)"
+  },
+  "_example_lines": [
+    {"image_path": "good/sample_001.jpg", "is_defective": false, "expected_recommendation": "pass", "expected_severity": null, "expected_defect_types": [], "notes": "Clean shoe, no visible issues"},
+    {"image_path": "defective/scratch/sample_010.jpg", "is_defective": true, "expected_recommendation": "rework", "expected_severity": "medium", "expected_defect_types": ["scratch"], "notes": "Visible scratch on toe area"},
+    {"image_path": "defective/sole_damage/sample_023.jpg", "is_defective": true, "expected_recommendation": "reject", "expected_severity": "high", "expected_defect_types": ["sole_damage"], "notes": "Sole separating from upper"}
+  ],
+  "_how_to_create": [
+    "1. Place images in data/qc_samples/good/ and data/qc_samples/defective/<defect_type>/",
+    "2. For each image, write one line in annotations.jsonl following the schema above",
+    "3. Recommended dataset size: 30-80 images (10-20 of each: good, scratch, stitching, sole_damage)",
+    "4. Use the same defect_type vocab as app/models/schemas.py: scratch, stitching_defect, sole_damage, color_mismatch, glue_residue, deformation, dirty, other",
+    "5. Run: python -m scripts.eval_qc"
+  ],
+  "_data_sources": [
+    "Roboflow Universe — search 'shoe defect' for free annotated datasets",
+    "E-commerce reviews — screenshot defective products from negative reviews",
+    "Synthetic — augment clean shoe images with PIL.Image (draw scratches, stains)"
+  ]
+}
